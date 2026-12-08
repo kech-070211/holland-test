@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>霍兰德职业兴趣测评</title>
+<style>
+/* ============================================================
+   全局样式：简洁正式风格，适配手机与电脑
+   修改配色：调整下方 :root 中的变量即可
+   ============================================================ */
+:root{
+  --primary:#2f54eb;          /* 主色 */
+  --primary-dark:#1d39c4;
+  --primary-light:#eef2ff;
+  --bg:#f4f6fb;               /* 页面背景 */
+  --card:#ffffff;
+  --text:#1f2733;
+  --text-sub:#5b6472;
+  --text-light:#8a93a3;
+  --border:#e5e9f2;
+  --radius:14px;
+  --shadow:0 4px 20px rgba(31,42,68,.06);
+  /* 六个维度的专属颜色（雷达图、分数条同步使用） */
+  --c-R:#e8703a; --c-I:#2f7de1; --c-A:#b45fd6;
+  --c-S:#2fa46a; --c-E:#e0a020; --c-C:#5a6b8c;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;
+}
+/* ---------- 顶部导航（吸顶用 sticky，不用 fixed） ---------- */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.nav{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#7a5af8);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800}
+.nav .tag{font-size:12px;color:var(--text-light);background:var(--primary-light);color:var(--primary);
+  padding:3px 10px;border-radius:20px;font-weight:500}
+/* ---------- 布局容器 ---------- */
+main{max-width:960px;margin:0 auto;padding:26px 20px 70px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .38s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:26px;margin-bottom:20px}
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;
+  font-size:15px;font-weight:600;border-radius:10px;padding:12px 26px;transition:all .2s;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 6px 16px rgba(47,84,235,.28)}
+.btn-ghost{background:#fff;color:var(--text-sub);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-soft{background:var(--primary-light);color:var(--primary)}
+.btn-soft:hover{background:#dfe7ff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-block{width:100%}
+/* ---------- 首页 ---------- */
+.hero{background:linear-gradient(135deg,#2f54eb 0%,#6a5af8 100%);border-radius:var(--radius);
+  color:#fff;padding:44px 34px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;right:40px;bottom:-80px;width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.07)}
+.hero h1{font-size:27px;font-weight:800;margin-bottom:10px;letter-spacing:.5px}
+.hero p{opacity:.92;max-width:560px;font-size:14.5px}
+.hero .meta{display:flex;gap:18px;margin-top:20px;flex-wrap:wrap;font-size:13px}
+.hero .meta span{background:rgba(255,255,255,.16);padding:5px 14px;border-radius:20px}
+.hero .btn{margin-top:24px;background:#fff;color:var(--primary);position:relative;z-index:1}
+.hero .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+h2.sec{font-size:18px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--primary)}
+.dim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dim-item{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:#fbfcfe}
+.dim-item .d-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.dim-item .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dim-item p{font-size:12.5px;color:var(--text-sub);margin-top:5px;line-height:1.6}
+.notice-list{list-style:none}
+.notice-list li{padding:9px 0 9px 26px;position:relative;color:var(--text-sub);font-size:14px;border-bottom:1px dashed var(--border)}
+.notice-list li:last-child{border-bottom:none}
+.notice-list li::before{content:"✓";position:absolute;left:2px;color:var(--primary);font-weight:700}
+.home-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+/* 历史报告列表 */
+.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#fbfcfe}
+.history-item .h-code{font-weight:800;color:var(--primary);letter-spacing:2px;font-size:16px}
+.history-item .h-time{font-size:12.5px;color:var(--text-light)}
+/* ---------- 答题页 ---------- */
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13.5px;color:var(--text-sub)}
+.quiz-top .q-count{font-weight:700;color:var(--primary);font-size:15px}
+.progress-track{height:8px;background:#e8ecf5;border-radius:6px;overflow:hidden;margin-bottom:24px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),#7a5af8);border-radius:6px;
+  transition:width .35s ease;min-width:0}
+.q-dim-tag{display:inline-block;font-size:12px;padding:3px 12px;border-radius:20px;font-weight:600;margin-bottom:14px}
+.q-text{font-size:18px;font-weight:700;line-height:1.65;margin-bottom:24px;min-height:60px}
+.q-anim{animation:fadeUp .3s ease both}
+.opt-list{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);border-radius:11px;
+  padding:13px 16px;cursor:pointer;transition:all .18s;background:#fff;font-size:15px;user-select:none}
+.opt:hover{border-color:var(--primary);background:var(--primary-light)}
+.opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid #c6cdd9;flex:none;
+  display:flex;align-items:center;justify-content:center;transition:all .18s}
+.opt.selected{border-color:var(--primary);background:var(--primary-light);font-weight:600;color:var(--primary-dark)}
+.opt.selected .radio{border-color:var(--primary);background:var(--primary)}
+.opt.selected .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px}
+.quiz-tip{font-size:12.5px;color:var(--text-light);text-align:center;margin-top:16px}
+/* ---------- 结果页 ---------- */
+.banner-warn{background:#fff7e8;border:1px solid #f5d9a8;color:#8a5a00;border-radius:12px;
+  padding:13px 18px;font-size:14px;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start}
+.banner-warn .icon{flex:none;font-size:16px}
+.result-head{text-align:center;padding:34px 26px}
+.result-head .code-label{font-size:13px;color:var(--text-light);letter-spacing:1px}
+.result-head .code{font-size:46px;font-weight:900;letter-spacing:10px;color:var(--primary);margin:4px 0 2px;text-indent:10px}
+.result-head .code-name{font-size:17px;font-weight:700;margin-bottom:8px}
+.result-head .code-sub{font-size:13.5px;color:var(--text-sub)}
+.result-head .r-time{font-size:12.5px;color:var(--text-light);margin-top:12px}
+.radar-wrap{display:flex;justify-content:center;padding:6px 0 2px}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.score-row .s-label{width:110px;flex:none;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.score-row .s-label .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.score-row .s-track{flex:1;height:12px;background:#eef1f7;border-radius:6px;overflow:hidden}
+.score-row .s-fill{height:100%;border-radius:6px;width:0;transition:width .8s cubic-bezier(.2,.7,.3,1)}
+.score-row .s-val{width:44px;text-align:right;font-weight:800;font-size:14.5px;flex:none}
+.interp-item{border-left:3px solid var(--border);padding:2px 0 2px 16px;margin-bottom:18px}
+.interp-item .i-title{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.interp-item .i-level{font-size:11.5px;padding:2px 9px;border-radius:12px;font-weight:600}
+.interp-item p{font-size:13.8px;color:var(--text-sub);margin-top:5px}
+.job-group{margin-bottom:16px}
+.job-group .j-title{font-size:14px;font-weight:700;margin-bottom:9px;color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:var(--primary-light);color:var(--primary-dark);border:1px solid #dbe3ff;
+  padding:6px 15px;border-radius:20px;font-size:13.5px;font-weight:500}
+.chip.alt{background:#f2f8f4;color:#1f7a4d;border-color:#d5ecdd}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:#fbfcfe}
+.panel h3{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.panel ul{list-style:none}
+.panel li{font-size:13.8px;color:var(--text-sub);padding:6px 0 6px 20px;position:relative}
+.panel.plus li::before{content:"＋";position:absolute;left:0;color:#2fa46a;font-weight:700}
+.panel.minus li::before{content:"－";position:absolute;left:0;color:#e8703a;font-weight:700}
+.advice-block{margin-bottom:16px}
+.advice-block .a-title{font-weight:700;font-size:14.5px;margin-bottom:6px;color:var(--primary-dark)}
+.advice-block p{font-size:13.8px;color:var(--text-sub)}
+.stage-list{list-style:none;counter-reset:stage}
+.stage-list li{position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--border);font-size:13.8px;color:var(--text-sub)}
+.stage-list li:last-child{border-bottom:none}
+.stage-list li::before{counter-increment:stage;content:counter(stage);position:absolute;left:0;top:11px;
+  width:28px;height:28px;border-radius:50%;background:var(--primary-light);color:var(--primary);
+  font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.stage-list b{color:var(--text)}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:6px 0 4px}
+.disclaimer{font-size:12.5px;color:var(--text-light);background:#f7f8fb;border-radius:10px;padding:14px 18px;line-height:1.8}
+/* ---------- 分享弹窗 / 提示 ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(20,26,40,.5);z-index:100;display:none;
+  align-items:center;justify-content:center;padding:20px}
+.modal-mask.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:26px;animation:fadeUp .25s ease}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.modal p{font-size:13.5px;color:var(--text-sub);margin-bottom:14px}
+.modal .link-box{display:flex;gap:8px}
+.modal input{flex:1;border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:12.5px;
+  color:var(--text-sub);background:#f8f9fc;min-width:0;font-family:inherit}
+.modal .m-close{margin-top:16px;text-align:right}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);z-index:200;
+  background:#1f2733;color:#fff;padding:11px 22px;border-radius:10px;font-size:14px;opacity:0;
+  pointer-events:none;transition:all .3s;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- 无权限页 ---------- */
+.denied{text-align:center;padding:60px 26px}
+.denied .d-icon{font-size:44px;margin-bottom:14px}
+.denied h2{font-size:20px;font-weight:700;margin-bottom:10px}
+.denied p{color:var(--text-sub);font-size:14px;max-width:440px;margin:0 auto}
+footer{max-width:960px;margin:0 auto;padding:0 20px 34px;text-align:center;font-size:12px;color:var(--text-light)}
+/* ---------- 手机端适配 ---------- */
+@media (max-width:640px){
+  main{padding:18px 14px 60px}
+  .card{padding:20px 16px}
+  .hero{padding:32px 22px}
+  .hero h1{font-size:22px}
+  .dim-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .q-text{font-size:16.5px}
+  .result-head .code{font-size:38px;letter-spacing:7px}
+  .score-row .s-label{width:92px;font-size:12.5px}
+  .btn{padding:11px 20px;font-size:14px}
+  .nav{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header>
+  <div class="nav">
+    <div class="brand"><span class="logo">兴</span><span>霍兰德职业兴趣测评</span></div>
+    <span class="tag" id="navTag">通用版</span>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 视图：首页（仅有测评权限时可见） ===== -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <h1>发现你的职业兴趣密码</h1>
+      <p>本测评基于美国心理学家约翰·霍兰德（John Holland）的职业兴趣理论（RIASEC 模型），通过 78 道情境陈述题，测量你在六大职业兴趣维度上的倾向，生成专属霍兰德代码与深度报告，为求职择业、转行转型与长期职业发展提供方向参考。</p>
+      <div class="meta"><span>📝 78 道单选题</span><span>⏱ 约 10–15 分钟</span><span>📊 六维雷达报告</span><span>🔒 数据仅存本机</span></div>
+      <button class="btn" id="btnStart">开始测评 →</button>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">六大兴趣维度</h2>
+      <div class="dim-grid" id="dimGrid"><!-- JS 渲染六维度简介 --></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">测评须知</h2>
+      <ul class="notice-list">
+        <li>请凭<b>第一直觉</b>作答，选择最接近你真实状态的选项，而非“理想中的自己”或“别人期望的你”。</li>
+        <li>所有题目<b>没有对错好坏之分</b>，每种兴趣类型都有其独特价值与适配岗位。</li>
+        <li>共 78 题，全部为单选（五级量表）；作答后可返回上一题修改，未答完不能提交。</li>
+        <li>作答进度与最终报告自动保存在<b>本机浏览器</b>中，刷新不丢失，不上传任何服务器。</li>
+        <li>测评结果反映当前阶段的兴趣倾向，供生涯规划参考，不构成能力评价或就业保证。</li>
+      </ul>
+      <div class="home-actions">
+        <button class="btn btn-primary" id="btnStart2">开始测评</button>
+        <button class="btn btn-soft" id="btnShareEntry">🔗 分享测评入口</button>
+      </div>
+    </div>
+
+    <div class="card" id="historyCard" style="display:none">
+      <h2 class="sec">我的历史报告</h2>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：答题页 ===== -->
+  <section class="view" id="view-quiz">
+    <div class="card">
+      <div class="quiz-top">
+        <span class="q-count" id="qCount">第 1 / 78 题</span>
+        <span id="qDone">已答 0 题</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="qBody" class="q-anim">
+        <span class="q-dim-tag" id="qDimTag"></span>
+        <div class="q-text" id="qText"></div>
+        <div class="opt-list" id="optList"></div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="btnPrev">← 上一题</button>
+        <button class="btn btn-primary" id="btnNext">下一题 →</button>
+      </div>
+      <p class="quiz-tip">选择后自动进入下一题；可随时返回修改。进度已自动保存，刷新页面不会丢失。</p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结果报告页（本人 / 历史报告） ===== -->
+  <section class="view" id="view-result"></section>
+
+  <!-- ===== 视图：他人分享的结果（只读，无任何答题入口） ===== -->
+  <section class="view" id="view-shared"></section>
+
+  <!-- ===== 视图：无效链接 / 无测评权限 ===== -->
+  <section class="view" id="view-denied">
+    <div class="card denied">
+      <div class="d-icon">🔒</div>
+      <h2>无法进入测评</h2>
+      <p id="deniedMsg">当前链接不是有效的测评入口。测评邀请只能由创建者发出，他人转发的地址无法开启测评。请向创建者索取测评链接；若你收到的是结果分享链接，打开即可查看那份报告。</p>
+    </div>
+  </section>
+</main>
+
+<footer>基于霍兰德职业兴趣理论（RIASEC）编制 · 结果仅供生涯规划参考 · 所有数据保存在本地浏览器</footer>
+
+<!-- ===== 分享弹窗（复制链接） ===== -->
+<div class="modal-mask" id="shareModal">
+  <div class="modal">
+    <h3 id="shareTitle">分享链接</h3>
+    <p id="shareDesc"></p>
+    <div class="link-box">
+      <input type="text" id="shareLinkInput" readonly>
+      <button class="btn btn-primary" id="btnCopyLink">复制</button>
+    </div>
+    <div class="m-close"><button class="btn btn-ghost" id="btnCloseModal">关闭</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+ * ★★★ 配置区：修改密钥、题目、文案都在这里 ★★★
+ * ============================================================ */
+
+/* 【密钥配置】两个密钥，都可自行修改（改字符串即可）：
+ *
+ * ACCESS_KEY —— 测评邀请密钥（你发给别人的链接用）：
+ *   你在首页点「分享测评入口」生成的链接带 ?access=…，收到的人可完整答题。
+ *   ★ 防二次扩散：对方打开后，密钥立即从其地址栏移除，并在其浏览器写入
+ *     「受邀标记」——他本人刷新/重开仍可继续测评，但他复制地址栏转发给
+ *     第三人时，第三人打开是无权限页。普通用户页面上也没有任何入口分享按钮，
+ *     唯一可分享的是自己的结果（只读链接）。
+ *
+ * ADMIN_KEY —— 管理员（你本人）专属链接 ?admin=…：
+ *   打开一次后本机被标记为管理员，此后直接打开裸地址也拥有全部权限
+ *   （含「分享测评入口」按钮）。此链接请自己收藏，不要发给别人。
+ *
+ * 另外：直接双击本地 html 文件打开（file:// 且无参数）同样视为管理员本人。 */
+const ACCESS_KEY = 'adminkey';
+const ADMIN_KEY  = 'boss-2026';
+
+/* localStorage 存储键名（如与其他页面冲突可加前缀） */
+const LS = {
+  owner  : 'holland_owner_flag',   // 管理员本机标记（只有管理员能分享测评入口）
+  invited: 'holland_invited_flag', // 受邀标记：凭邀请链接进来的人，本机可续测但不可再邀请
+  draft  : 'holland_draft_v1',     // 答题草稿（刷新续答）
+  reports:'holland_reports_v1'     // 已完成的历史报告
+};
+
+/* 五级李克特量表选项（统一使用，分值 1–5） */
+const LIKERT = [
+  {v:1, t:'非常不符合'},
+  {v:2, t:'不太符合'},
+  {v:3, t:'一般'},
+  {v:4, t:'比较符合'},
+  {v:5, t:'非常符合'}
+];
+
+/* ------------------------------------------------------------
+ * 六维度元信息：名称 / 颜色 / 简介 / 高低分解读 / 优劣势 / 岗位 / 建议
+ * 修改文案直接编辑对应字段即可。
+ * ------------------------------------------------------------ */
+const DIMS = {
+  R:{ name:'现实型', en:'Realistic', color:'#e8703a',
+    brief:'动手操作 · 工具机械 · 具体务实',
+    high:'你偏好具体、可操作的任务，喜欢用双手和工具解决实际问题，重视看得见的成果。你通常踏实肯干、执行力强，对机械、设备、技术操作或户外实践类活动有天然亲近感，更愿意“做出来”而不是“说出来”。',
+    mid:'你对动手实践类活动持开放态度，既不排斥操作性任务，也能适应其他工作方式，属于灵活务实的中间状态。',
+    low:'你对纯操作性、机械性或户外体力类任务兴趣有限，更倾向于通过思考、表达或与人协作来创造价值。',
+    plus:['执行力与动手能力强，能把方案落地为实物','务实可靠，重视质量与可验证的结果','对工具、设备与技术流程上手快'],
+    minus:['对抽象理论与长线研究的耐心可能不足','在需要高频社交表达或创意发散的场合略显被动'],
+    jobs:['机械/电气/土木工程师','智能制造与自动化技术员','软件测试与运维工程师','实验技术员','测绘与勘探技术员','运动康复/体能训练师'],
+    advice:'优先选择“做中学”的成长路径：尽早进入真实实操场景——实训项目、工程现场、技术岗位或一线实习，把所学知识转化为可展示的项目作品；考取与目标岗位对应的技能证书（如电工、CAD、网络运维类认证），用作品集和技能清单建立就业竞争力。'},
+  I:{ name:'研究型', en:'Investigative', color:'#2f7de1',
+    brief:'探究分析 · 逻辑推理 · 求知钻研',
+    high:'你有强烈的求知欲与分析倾向，喜欢追问“为什么”，享受收集证据、推理验证、发现规律的过程。你通常思维严谨、独立自主，能长时间专注于复杂问题，适合科研、数据与诊断类工作。',
+    mid:'你具备一定的分析与探究兴趣，能在需要时深入钻研，但也乐于兼顾实践与协作，属于均衡状态。',
+    low:'你对长时间独立钻研抽象问题的兴趣一般，更偏好即时反馈、人际互动或流程明确的工作。',
+    plus:['逻辑分析与批判性思维突出','能沉下心处理复杂信息与疑难问题','学习新知识、掌握新方法的自驱力强'],
+    minus:['可能过度追求完美分析而延迟行动','在需要快速决断、高强度社交的场景中易感消耗'],
+    jobs:['科研助理/研究员','数据分析师/算法工程师','医学检验与临床研究方向','行业研究/咨询分析师','生物信息/统计分析师','高校教师（学术路线）'],
+    advice:'把“研究能力”产品化：主动参与研究课题、数据分析项目或行业竞赛，训练完整的“提出问题—设计方案—验证结论”闭环；同时刻意练习表达与写作，把深度思考转化为他人听得懂的结论，避免“只会做不会讲”削弱影响力。'},
+  A:{ name:'艺术型', en:'Artistic', color:'#b45fd6',
+    brief:'创意表达 · 审美想象 · 自由灵活',
+    high:'你富有想象力与审美敏感度，渴望通过文字、视觉、声音或设计表达独特的自我。你不喜欢被固定模板束缚，重视原创性与作品的感染力，适合内容创作、设计与文化创意类方向。',
+    mid:'你有一定审美与创意兴趣，能在规范框架内加入个人巧思，也能接受结构化任务，弹性较好。',
+    low:'你对自由创作与艺术表达类活动兴趣有限，更看重清晰规则、实际效用或人际价值。',
+    plus:['创意与审美能力突出，作品有辨识度','对情绪与氛围敏感，表达感染力强','敢于打破常规，提供差异化视角'],
+    minus:['对高度流程化、重复性事务的耐受度较低','可能凭感觉决策，忽视数据与落地约束'],
+    jobs:['视觉/交互/UI设计师','文案策划与内容创作者','影视编导/视频剪辑','品牌与广告创意','新媒体运营（内容向）','游戏美术/音乐制作'],
+    advice:'用“作品集思维”经营职业发展：持续产出并公开你的作品（公众号、B站、设计平台），让能力可被看见；同时补上商业与协作短板——学习基础的营销逻辑、项目管理与需求沟通，让创意既能打动人也能交付落地。'},
+  S:{ name:'社会型', en:'Social', color:'#2fa46a',
+    brief:'助人服务 · 沟通共情 · 教育支持',
+    high:'你乐于理解、帮助和成就他人，重视人际联结与社会价值。你通常耐心温和、善于倾听与讲解，能在教育、咨询、医护、服务等“与人打交道”的领域获得深层满足感。',
+    mid:'你对人际互动与助人活动持积极但不极致的态度，既能协作共情，也保留独立工作的空间。',
+    low:'你对高频情感投入与助人服务类工作兴趣一般，更偏好与事、与物或与数据打交道。',
+    plus:['共情与倾听能力强，容易赢得信任','讲解、辅导与关系协调能力强','服务意识与责任感突出'],
+    minus:['可能过度照顾他人而忽略自身边界与目标','在强竞争、强对抗的环境中易感不适'],
+    jobs:['教师/教育培训讲师','心理咨询与辅导方向','人力资源管理（员工发展方向）','医护与健康管理','社会工作/公益项目专员','客户成功/用户运营'],
+    advice:'把助人热情升级为专业能力：考取教师资格、心理相关培训证书，或参与教学培训、志愿服务、社区服务等结构化实践，积累真实案例；同时训练目标管理与边界意识，学会“有原则地帮助”，避免情绪耗竭，让善意可持续。'},
+  E:{ name:'企业型', en:'Enterprising', color:'#e0a020',
+    brief:'领导影响 · 目标驱动 · 竞争开拓',
+    high:'你有明确的目标感与影响他人的意愿，喜欢组织、说服、决策并为结果负责。你通常自信主动、敢想敢干，在商业、管理与市场开拓类场景中如鱼得水，渴望成就与认可。',
+    mid:'你有一定进取心与组织意愿，能在需要时站出来推动事情，也接受配合他人的角色。',
+    low:'你对主导他人、商业竞争与高风险决策的兴趣一般，更看重专业深耕、稳定秩序或协作氛围。',
+    plus:['目标导向与推动力强，敢做决策','说服、谈判与资源整合能力突出','抗压能力强，善于抓住机会'],
+    minus:['可能急于求成，忽视细节与专业沉淀','对重复性支持与精细核算类工作缺乏耐心'],
+    jobs:['管理培训生/项目管理者','市场营销与品牌策划','销售/商务拓展（BD）','创业与电商运营','投资/商业分析方向','活动策划与公关'],
+    advice:'尽早进入“真实战场”验证领导力：主动争取牵头机会——担任项目负责人、组织活动、参加商业挑战赛或深入市场运营一线，用可量化的成果（增长率、成交额、活动规模）说话；同时提醒自己补齐行业知识与专业功底，避免“有冲劲没根基”，让野心建立在专业壁垒之上。'},
+  C:{ name:'常规型', en:'Conventional', color:'#5a6b8c',
+    brief:'严谨有序 · 规则流程 · 精确可靠',
+    high:'你重视秩序、准确与规范，擅长把信息系统化、把事务流程化。你通常细致可靠、责任心强，对数字与细节敏感，适合财务、审计、行政、合规等要求高度精确的领域。',
+    mid:'你具备基本的条理与规范意识，能在结构化环境中稳定输出，也不排斥适度变化。',
+    low:'你对高度程序化、重复精细的事务兴趣有限，更偏好探索、创造或与人互动的工作方式。',
+    plus:['细致严谨，差错率低，交付可信赖','组织归档与流程执行能力强','稳定性与责任心强，是团队的“压舱石”'],
+    minus:['面对模糊多变、需要即兴发挥的任务易感压力','可能过于保守，错过需要冒险的机会'],
+    jobs:['会计/财务分析师','审计与税务专员','银行运营与风控支持','行政/档案管理','供应链与单证管理','数据治理/质量管理专员'],
+    advice:'把“可靠”打造成硬通货：系统学习办公软件进阶功能（Excel 函数与透视表、财务软件），备考初级会计、证券从业等准入证书；同时刻意接触一些开放性任务（如流程优化提案），训练在规则之上做改进的能力，从“执行者”走向“流程设计者”。'}
+};
+const DIM_ORDER = ['R','I','A','S','E','C']; // 雷达图与展示的固定顺序
+
+/* ------------------------------------------------------------
+ * 题库：每个维度 13 题，共 78 题。
+ * ★ 修改题目：直接改下面的句子；每个维度保持 13 句即可。
+ *   若增减数量，程序会自动按各维度题数计算，无需改其他代码。
+ * ------------------------------------------------------------ */
+const QBANK = {
+  R:[
+    '我喜欢亲手组装、维修或改造物品，例如模型、家具或电子设备。',
+    '我愿意从事需要操作工具、机械或设备的户外或现场工作。',
+    '比起讨论抽象理论，我更喜欢解决具体、实际的技术问题。',
+    '我对机械装置、电子产品或工程设施的构造与运作原理感兴趣。',
+    '我喜欢能看到实物成果的工作，比如做出一件产品或完成一项工程。',
+    '我愿意学习电路接线、设备维护、加工制作等实操技能。',
+    '家里或身边的东西坏了，我通常想自己动手拆开研究并尝试修好。',
+    '我享受驾驶、运动训练、野外测量等需要身体协调与操作的活动。',
+    '我对工程技术、农业技术、实验操作等技术类领域有浓厚兴趣。',
+    '我偏好有明确操作规范和验收标准的工作任务，不喜欢空泛的讨论。',
+    '我愿意在实验室、车间、工地或户外等一线环境中工作。',
+    '我认为掌握一门过硬的实操技术，比擅长应酬交际更让我踏实。',
+    '我喜欢使用工具或软件把想法变成可实际运行、可触摸的成果。'
+  ],
+  I:[
+    '我喜欢追问现象背后的原理，不满足于“知其然不知其所以然”。',
+    '我愿意花大量时间查阅文献、分析数据来验证一个猜想。',
+    '我对数学、自然科学或前沿技术领域中的未解问题有强烈好奇心。',
+    '遇到问题时，我习惯先收集证据、逻辑推理，再下结论。',
+    '我享受独立设计实验或研究方案、探索未知答案的过程。',
+    '我愿意从事需要长时间专注思考的工作，如科研、算法或数据分析。',
+    '我经常主动查找资料，弄清学习或生活中遇到的疑问。',
+    '相比按部就班的任务，我更喜欢充满未知与智力挑战的工作。',
+    '我对科学研究、医学诊断、技术咨询等需要深度分析的职业感兴趣。',
+    '我能平静接受研究过程中的反复失败，并不断调整思路重新尝试。',
+    '我喜欢与他人讨论学术观点，检验彼此论证是否严谨。',
+    '我擅长从复杂信息中提炼规律，形成自己独立的判断。',
+    '即使没有外部奖励，我也愿意出于纯粹的好奇深入钻研某个领域。'
+  ],
+  A:[
+    '我喜欢通过写作、绘画、音乐、设计等方式表达自己的情绪与想法。',
+    '我对色彩、构图、排版或声音搭配有自己的审美坚持。',
+    '我不喜欢完全按固定模板做事，总希望加入自己的创意。',
+    '我常被小说、电影、展览或舞台作品中独特的表达方式打动。',
+    '我愿意从事文案、视觉设计、视频创作或音乐编排等创意工作。',
+    '我脑中经常冒出新颖的点子，并乐于把它们变成作品。',
+    '我对氛围和情绪很敏感，容易与艺术作品产生深层共鸣。',
+    '相比稳定的常规安排，我更喜欢留有自由发挥空间的弹性工作方式。',
+    '我喜欢美化自己的空间、穿搭或演示文稿，让它们更有风格。',
+    '我对广告创意、品牌策划、新媒体内容等文化创意领域感兴趣。',
+    '即使没有人要求，我也会主动进行写作、涂鸦、剪视频等创作。',
+    '我认为想象力和审美能力是未来工作中重要的竞争力。',
+    '为了作品更好的表达效果，我愿意反复打磨细节直到满意。'
+  ],
+  S:[
+    '我乐于帮助别人解决问题，并因此获得真切的满足感。',
+    '我愿意从事教学、辅导、护理等与人频繁互动的工作。',
+    '朋友愿意向我倾诉烦恼，而我也能耐心倾听并给出支持。',
+    '我善于察觉他人情绪的变化，并主动给予关心和回应。',
+    '我喜欢参加志愿服务、社区帮扶或公益宣传等活动。',
+    '我认为帮助他人成长，比单纯完成一项任务更有意义。',
+    '我能把复杂的知识讲解清楚，直到对方真正理解为止。',
+    '在团队中，我常常扮演协调关系、化解误会的角色。',
+    '我对教育培训、心理支持、人力资源发展等服务型领域感兴趣。',
+    '面对不同背景的人，我愿意换位思考、理解他们的处境。',
+    '我愿意花时间陪伴和支持处于低谷中的人走出困境。',
+    '我享受与他人分享知识和经验时彼此成就的感觉。',
+    '相比竞争带来的刺激，我更看重人际关系中的和谐与互助。'
+  ],
+  E:[
+    '我享受设定目标，并带动他人一起朝着目标推进的过程。',
+    '我愿意承担组织、谈判或代表团队对外发言的角色。',
+    '我对商业运作、市场营销或项目管理的机制有浓厚兴趣。',
+    '我能够说服他人接受我的观点，并调动他们的积极性。',
+    '相比按部就班地执行，我更喜欢做决策并为结果负责。',
+    '我被充满竞争、机会与晋升空间的职业环境所吸引。',
+    '我愿意为更大的回报承担合理风险，例如创业或开拓新市场。',
+    '我享受整合资源、协调多方力量共同完成一件事的过程。',
+    '我对销售管理、市场策划、商业分析等职业方向感兴趣。',
+    '在小组活动中，我经常主动牵头分工并推动进度。',
+    '我在意成就、影响力以及他人对我能力的认可。',
+    '我能在压力下快速做出权衡取舍，并坚定推进。',
+    '我期待未来能带领一个团队，或开创属于自己的事业。'
+  ],
+  C:[
+    '我习惯制定计划和清单，并按条目逐一落实。',
+    '我对整理文档、录入数据、核对账目等工作有耐心。',
+    '我重视准确与规范，反感粗心大意造成的差错。',
+    '我擅长把资料、文件或信息分门别类、归档得井井有条。',
+    '我愿意从事财务核算、行政事务、审计合规等程序性工作。',
+    '我更喜欢任务要求明确、流程清晰、结果可预期的工作。',
+    '我会反复核对重要的数字和细节，确保万无一失。',
+    '我能自觉遵守既定的规章制度，并提醒他人共同遵守。',
+    '我对银行运营、税务申报、档案管理等规范化领域感兴趣。',
+    '我擅长使用表格等工具把杂乱的信息整理成清晰的体系。',
+    '我认为稳定、有序、可靠是衡量工作质量的重要标准。',
+    '我能在重复性事务中保持专注，并持续稳定地输出。',
+    '做事之前，我习惯先确认流程与要求，避免执行中出现偏差。'
+  ]
+};
+
+/* 将题库按 R→I→A→S→E→C 轮转交错排列，避免连续同维度作答产生惯性 */
+const QUESTIONS = (()=>{
+  const rounds = Math.max(...DIM_ORDER.map(d=>QBANK[d].length));
+  const list = [];
+  for(let r=0;r<rounds;r++){
+    for(const d of DIM_ORDER){
+      if(QBANK[d][r]) list.push({d, t:QBANK[d][r]});
+    }
+  }
+  return list;
+})();
+const TOTAL = QUESTIONS.length;
+
+/* ------------------------------------------------------------
+ * 双维组合解读：键 = 得分最高两维（有序）。
+ * 未收录的组合会自动用维度文案合成，保证任何组合都有差异化报告。
+ * ★ 想细化某种组合的报告，在这里加一条即可。
+ * ------------------------------------------------------------ */
+const COMBOS = {
+  RI:{title:'技术钻研者', text:'你兼具动手落地与深度钻研的双重倾向：既想弄清原理，又要亲手验证。这是典型的工程技术人才画像——不满足于纸上谈兵，也不停留在经验操作，而是追求“懂原理的实干家”。适合在研发工程师、实验技术、智能制造等岗位上，把理论转化为可靠的产品与工艺。', jobs:['研发工程师','实验/测试工程师','智能制造工程师']},
+  IR:{title:'实证研究者', text:'你以探究分析为主导，同时保有扎实的实践取向：喜欢研究，但研究要有实验、有数据、有实物支撑。你适合应用型科研与技术开发路线——在高校课题组、企业研究院或研发部门中，既能设计研究方案，也能亲自搭建与调试，是团队里“最能出活的研究者”。', jobs:['应用型科研人员','算法/数据工程师','医疗器械研发']},
+  IA:{title:'创意思想者', text:'你把严谨的分析与自由的想象结合在一起：既能深入拆解问题，又能跳出框架提出新颖方案。这种“理性×感性”的组合在用户体验研究、交互设计、科学传播、创意策划等领域极具优势——用研究支撑创意，用创意包装洞察。', jobs:['用户体验研究员','交互设计师','科普内容创作者']},
+  AI:{title:'设计研究者', text:'你以创意表达为核心，辅以探究式的思考习惯：创作不止凭感觉，还愿意研究受众、推敲逻辑、验证效果。你适合设计研究、创意策略、内容产品等方向——让作品既动人又经得起推敲，在创意行业中走得比纯灵感型选手更远。', jobs:['设计研究员','创意策略策划','游戏策划']},
+  IS:{title:'学术助人者', text:'你既热爱钻研，又关心人的福祉：希望用专业知识切实帮助他人。这是医生、心理研究者、教育学者、公共政策研究者的典型画像——以证据与专业为底座，以人的改善为归宿。适合走“专业资格 + 深造”的长线路径。', jobs:['临床/医学方向','心理学研究与咨询','教育研究员']},
+  SI:{title:'专业支持者', text:'你以助人为出发点，同时愿意用研究与专业深度武装自己：不满足于热情服务，更追求“科学地帮到人”。适合心理咨询、康复治疗、教育测评、职业顾问等需要专业门槛的助人职业，建议尽早规划资格认证与系统训练。', jobs:['心理咨询师方向','康复治疗师','学业/生涯规划师']},
+  AS:{title:'艺术表达者', text:'你的创作带着温度：既追求美感与原创，也渴望作品能与人产生情感联结。适合艺术教育、文创内容、影视叙事、社群文化运营等方向——把审美能力用于滋养他人，在“打动人”这件事上建立职业壁垒。', jobs:['艺术教育教师','影视编剧/导演','文创内容主理人']},
+  SA:{title:'人文关怀者', text:'你以理解与成就他人为核心，同时具备审美与表达的天赋：擅长用有感染力的方式传递关怀与知识。适合教育培训、心理健康宣传、公益传播、人文类内容创作——你的课堂、文章或活动，既有干货也有打动人心的力量。', jobs:['创新型教师','公益传播策划','心理科普创作者']},
+  SE:{title:'团队引领者', text:'你既懂人心又能带队：善于凝聚共识，也敢于拍板推进。这是优秀教育管理者、HR 负责人、社群与客户团队领导者的画像——你的领导力建立在信任之上，而非单纯的权威，适合走“带人成事”的管理路线。', jobs:['人力资源管理者','教育运营负责人','客户成功经理']},
+  ES:{title:'影响型领袖', text:'你目标感强、擅长说服，同时真诚关注他人的需求：既能开拓局面，又能带住队伍。适合销售管理、市场公关、创业合伙、政企合作等方向——用双赢思维做影响，你的商业直觉因人际洞察而更加精准。', jobs:['销售/BD管理者','公关与政企合作','创业者（合伙型）']},
+  EC:{title:'稳健操盘者', text:'你有开拓的野心，也有落地的章法：敢定目标，也重视流程、数据与风控。这是项目管理、运营管理、金融业务骨干的难得组合——既能冲业绩，又守得住底线，适合在银行、券商、大型企业运营体系中稳步晋升。', jobs:['项目经理','金融机构业务骨干','运营管理']},
+  CE:{title:'流程管理者', text:'你以严谨规范为底色，同时具备组织与推动意愿：不仅能把自己的事做对，还能让一套体系高效运转。适合财务主管、审计负责人、供应链与质量管理等方向——从“可靠的执行者”成长为“制度的设计与守护者”。', jobs:['财务/审计主管','质量管理体系负责人','供应链管理者']},
+  CR:{title:'精密执行者', text:'你兼具规范意识与实操能力：既要流程正确，又要手上过硬。适合精密制造质检、实验管理、工程资料与设备管理、技术型财务岗——在“精度就是生命线”的领域，你是最让人放心的那类人。', jobs:['质量检验工程师','实验室管理员','工程资料/设备管理']},
+  RC:{title:'规范技术者', text:'你以动手实干为主，同时高度重视标准与秩序：操作讲规程，交付讲验收。适合标准化程度高的技术岗位——设备运维、计量检测、安全工程、工艺执行等，建议在技能证书与行业规范上持续加码。', jobs:['设备运维工程师','计量/检测技术员','安全工程师']},
+  SC:{title:'可靠服务者', text:'你既温暖助人又细致可靠：服务有温度，办事有章法。适合教务管理、医务行政、社保与公共服务、客户支持管理等岗位——在需要“既对人负责、又对流程负责”的体系里，你是不可或缺的稳定力量。', jobs:['教务/医务管理','公共服务窗口骨干','客户支持主管']},
+  CS:{title:'体系守护者', text:'你以精确规范见长，同时怀有服务他人的意愿：把体系打理好，是为了让其中的每个人更顺畅。适合薪酬福利、合规培训、档案与信息服务等方向——严谨是你的能力，善意是你的底色。', jobs:['薪酬福利专员','合规与内控专员','信息档案管理']},
+  RE:{title:'实干开拓者', text:'你既能上手干活，又有带队冲锋的意愿：懂技术、敢负责，天然适合从技术骨干走向技术管理。工程项目经理、生产主管、技术创业者是你的典型路径——建议先深耕一门硬技能，再叠加管理能力。', jobs:['工程项目经理','生产技术主管','技术型创业者']},
+  ER:{title:'技术型领袖', text:'你以目标与影响力为先，同时尊重实操与技术价值：不做外行指挥内行的管理者。适合科技企业的产品与项目管理、工程团队负责人、硬科技创业——懂技术的领导者，在产业升级的浪潮中最稀缺。', jobs:['技术产品经理','工程团队负责人','硬科技创业者']},
+  IC:{title:'严谨分析师', text:'你把探究精神与规范意识叠加：分析要深入，过程要可复核。这是审计分析、精算、数据治理、风控建模等岗位的黄金画像——你的结论既有洞察深度，又有证据链条，值得尽早向“高门槛专业资格”发力。', jobs:['审计/风控分析师','精算方向','数据治理分析师']},
+  CI:{title:'数据管理者', text:'你以条理规范为根基，同时保有分析求证的兴趣：不止于记录数据，还想读懂数据。适合财务分析、经营分析、商业智能（BI）等方向——从“把数做对”进阶到“用数说话”，是企业数字化转型中的抢手人才。', jobs:['财务/经营分析师','BI 数据分析','ERP 实施顾问']},
+  RA:{title:'匠艺创作者', text:'你既有巧手又有巧思：能把审美想象亲手做成实物。适合工业设计、建筑设计、手工艺术、影视美术、装置与舞美等方向——“想得到也做得出”是你最大的护城河，建议持续积累实体作品集。', jobs:['工业/产品设计师','建筑设计师','影视美术/装置艺术']},
+  AR:{title:'造物艺术家', text:'你以创意为魂、以工艺为骨：作品的力量来自可触摸的完成度。适合产品设计、家具与器物设计、数字制造艺术、游戏场景制作——把创意训练与工艺训练并重，你会成为创意产业里少有的“全链路”人才。', jobs:['器物/家具设计师','数字制造创作','游戏场景美术']},
+  IE:{title:'策略分析者', text:'你善钻研也有决断力：既能把问题想透，又敢基于分析下注。适合战略咨询、投资研究、商业分析、政策研究等方向——分析是你的武器，影响决策是你的目标，建议尽早接触真实商业案例训练判断力。', jobs:['战略咨询分析师','投资研究员','商业分析师']},
+  EI:{title:'商业谋略者', text:'你以成就与影响力为驱动，同时重视用脑取胜：不蛮干，讲策略。适合投行、咨询、产品战略、市场研究等“高智力密度商业岗”——把野心装进方法论里，你的每一步扩张都有分析护航。', jobs:['投行/咨询方向','产品战略经理','市场研究负责人']},
+  AC:{title:'体系化设计师', text:'你创意充沛却不散漫：愿意为表达建立规范与体系。适合品牌视觉体系、设计规范（Design System）、出版与内容标准化等方向——在“创意规模化”的岗位上，你的秩序感反而是稀缺优势。', jobs:['品牌视觉设计师','设计规范负责人','出版/内容编辑']},
+  CA:{title:'精工美学者', text:'你严谨有序，同时对美有追求：把规范做出美感，把细节做成品质。适合排版与出版制作、展陈执行、界面还原与前端实现、精修与后期——“像素级可靠”是你在创意团队中的独特价值。', jobs:['排版/出版制作','展陈执行设计','前端还原工程师']},
+  SR:{title:'实践关怀者', text:'你的关怀落在行动上：不止安慰，更会动手帮忙解决实际问题。适合康复治疗、护理、体育教育、应急与社会救助等方向——身体力行的帮助最有说服力，建议尽早考取相关执业资格。', jobs:['康复/护理方向','体育教师/教练','应急救援与社会救助']},
+  RS:{title:'技能传播者', text:'你手上有活、心里有人：既能实操示范，又愿意教人带人。适合实训教师、技能培训师、教练、技术支持（面向用户）等方向——把一技之长转化为他人的成长，是“双师型”人才的典型路线。', jobs:['实训/职教教师','技能培训师','技术支持工程师']}
+};
+
+/* ============================================================
+ * 以下为程序逻辑区：一般不需要修改
+ * ============================================================ */
+
+/* ---------- 本地存储工具（file:// 下 localStorage 不可用时自动降级为内存） ---------- */
+const memStore = {};
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return memStore[k] ?? null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ memStore[k]=v; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
+function loadJSON(k,fallback){ try{ const s=lsGet(k); return s?JSON.parse(s):fallback; }catch(e){ return fallback; } }
+
+/* ---------- 全局状态 ---------- */
+const state = {
+  hasAccess:false,      // 是否拥有测评权限（管理员或持密钥链接的普通用户）
+  isAdmin:false,        // 是否为管理员本人（只有管理员能分享测评入口链接）
+  answers:new Array(TOTAL).fill(null), // 本次作答（1–5 或 null）
+  idx:0,                // 当前题号
+  reports:loadJSON(LS.reports,[])      // 历史报告
+};
+
+/* ---------- 视图切换 ---------- */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.remove('active'); void el.offsetWidth; // 重置动画
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'in document.documentElement.style?'instant':'auto'});
+}
+
+/* ---------- 轻提示 ---------- */
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ---------- 分数计算 ----------
+ * 每维度原始分 = 该维度所有题得分之和；
+ * 归一化到 0–100：(raw - n) / (4n) * 100，n 为该维度题数。 */
+function calcScores(answers){
+  const raw={}, cnt={};
+  DIM_ORDER.forEach(d=>{raw[d]=0;cnt[d]=0;});
+  QUESTIONS.forEach((q,i)=>{ raw[q.d]+=answers[i]; cnt[q.d]++; });
+  const scores={};
+  DIM_ORDER.forEach(d=>{ scores[d]=Math.round((raw[d]-cnt[d])/(4*cnt[d])*100); });
+  return scores;
+}
+function hollandCode(scores){
+  return [...DIM_ORDER].sort((a,b)=>scores[b]-scores[a]).map(d=>d).join('');
+}
+function levelOf(s){ return s>=70?'high':(s>=40?'mid':'low'); }
+function levelName(s){ return s>=70?'显著倾向':(s>=40?'中等倾向':'倾向较低'); }
+
+/* 兴趣分化度（最高分-最低分）与一致性（前两维在六边形上的相邻关系） */
+function profileNotes(scores, sorted){
+  const diff = scores[sorted[0]]-scores[sorted[5]];
+  let diffText;
+  if(diff>=45) diffText='你的兴趣分化度较高（高低分差 '+diff+' 分），职业偏好清晰鲜明，方向感强，适合尽早聚焦深耕；但也要留意避免过早排斥其他可能性。';
+  else if(diff>=25) diffText='你的兴趣分化度中等（高低分差 '+diff+' 分），有相对明确的偏好方向，同时保留一定探索空间，建议围绕主导兴趣做 2–3 个方向的尝试后再收敛。';
+  else diffText='你的兴趣分化度较低（高低分差 '+diff+' 分），六维发展较为均衡。这不代表“没有兴趣”，而说明你尚处于广泛探索期或适应面较广，建议通过实习、志愿活动、实际项目等真实体验来进一步激发和确认偏好。';
+  const hexPos={R:0,I:1,A:2,S:3,E:4,C:5};
+  const gap=Math.abs(hexPos[sorted[0]]-hexPos[sorted[1]]);
+  const adj=Math.min(gap,6-gap);
+  let consText;
+  if(adj===1) consText='你的前两位兴趣类型在霍兰德六边形上相邻，兴趣一致性高，内在冲突小，职业选择时更容易找到同时满足两种偏好的岗位。';
+  else if(adj===2) consText='你的前两位兴趣类型在六边形上相隔一位，一致性中等，多数岗位可以兼顾两者，个别情境下需要在两种偏好间做取舍。';
+  else consText='你的前两位兴趣类型在六边形上相对，属于跨面组合：你可能同时被差异较大的工作吸引。这类组合并非劣势，往往意味着跨界潜力，但需要有意识地寻找“交叉型岗位”，或分阶段满足两种兴趣。';
+  return {diffText, consText};
+}
+
+/* ---------- 生成完整报告对象 ---------- */
+function buildReport(answers){
+  const scores = calcScores(answers);
+  const sorted = [...DIM_ORDER].sort((a,b)=>scores[b]-scores[a]);
+  const code3 = sorted.slice(0,3).join('');
+  const pair = sorted[0]+sorted[1];
+  const combo = COMBOS[pair] || {
+    title: DIMS[sorted[0]].name+' × '+DIMS[sorted[1]].name+' 复合型',
+    text:'你的主导兴趣是'+DIMS[sorted[0]].name+'（'+scores[sorted[0]]+' 分），辅助兴趣是'+DIMS[sorted[1]].name+'（'+scores[sorted[1]]+' 分）。'
+        + DIMS[sorted[0]].high + '与此同时，' + DIMS[sorted[1]].brief.replace(/ · /g,'、')
+        + '的特质为你提供了第二引擎。建议以主导兴趣选定行业赛道，用辅助兴趣塑造差异化角色——例如在主导领域中选择更偏“'+DIMS[sorted[1]].name+'”气质的岗位或团队。',
+    jobs:[]
+  };
+  const notes = profileNotes(scores, sorted);
+  /* 推荐职业：组合专属 + 前两维通用，去重 */
+  const comboJobs = combo.jobs||[];
+  const mainJobs = [...new Set([...DIMS[sorted[0]].jobs, ...DIMS[sorted[1]].jobs])].filter(j=>!comboJobs.includes(j)).slice(0,8);
+  /* 优势取前两维，短板取最低两维 */
+  const strengths=[...DIMS[sorted[0]].plus.slice(0,2), ...DIMS[sorted[1]].plus.slice(0,2)];
+  const weaknesses=[...DIMS[sorted[5]].minus.slice(0,1), ...DIMS[sorted[4]].minus.slice(0,1),
+    '提示：短板项多为兴趣较低的自然结果，并非缺陷。多数岗位允许扬长避短，重点是让优势足够突出，同时避免短板出现在目标岗位的核心要求上。'];
+  return {
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    time: Date.now(),
+    answers: [...answers],
+    scores, sorted, code3, pair,
+    comboTitle: combo.title, comboText: combo.text,
+    comboJobs, mainJobs, strengths, weaknesses,
+    notes,
+    topAdvice: DIMS[sorted[0]].advice,
+    secondAdvice: DIMS[sorted[1]].advice
+  };
+}
+
+/* ---------- 保存 / 读取报告 ---------- */
+function saveReport(r){
+  state.reports.unshift(r);
+  if(state.reports.length>20) state.reports.length=20; // 最多保留 20 份
+  lsSet(LS.reports, JSON.stringify(state.reports));
+}
+function findReport(id){ return state.reports.find(r=>r.id===id)||null; }
+function fmtTime(ts){
+  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+/* ---------- 分享链接编解码 ----------
+ * 结果数据直接编码进 URL（不依赖对方浏览器的 localStorage），
+ * 因此任何人、任何设备打开分享链接都能看到这份结果。
+ * 链接只带 view/rid 参数、不带 key 参数 → 只读，无答题入口。 */
+function encodeShare(r){
+  const data={v:1, a:r.answers.join(''), t:r.time};
+  return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+}
+function decodeShare(str){
+  try{
+    const data=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(str)))));
+    if(data.v!==1 || typeof data.a!=='string' || data.a.length!==TOTAL || !/^[1-5]+$/.test(data.a)) return null;
+    const answers=data.a.split('').map(Number);
+    const r=buildReport(answers); r.time=data.t||Date.now();
+    return r;
+  }catch(e){ return null; }
+}
+function baseUrl(){ return location.href.split(/[?#]/)[0]; }
+/* 从地址栏抹掉全部 URL 参数（防止受邀者复制地址栏二次扩散密钥）
+ * 个别浏览器在 file:// 下可能不允许 replaceState，已做容错处理 */
+function stripUrlParams(){ try{ history.replaceState(null,'',baseUrl()); }catch(e){} }
+function entryShareUrl(){ return baseUrl()+'?access='+encodeURIComponent(ACCESS_KEY); }
+function resultShareUrl(r){ return baseUrl()+'?rid='+r.id+'&view='+encodeShare(r); }
+
+/* ---------- 分享弹窗与复制 ---------- */
+function openShareModal(title, desc, url){
+  document.getElementById('shareTitle').textContent=title;
+  document.getElementById('shareDesc').textContent=desc;
+  document.getElementById('shareLinkInput').value=url;
+  document.getElementById('shareModal').classList.add('show');
+}
+document.getElementById('btnCloseModal').onclick=()=>document.getElementById('shareModal').classList.remove('show');
+document.getElementById('shareModal').addEventListener('click',e=>{ if(e.target.id==='shareModal') e.currentTarget.classList.remove('show'); });
+document.getElementById('btnCopyLink').onclick=async ()=>{
+  const input=document.getElementById('shareLinkInput');
+  let ok=false;
+  try{ await navigator.clipboard.writeText(input.value); ok=true; }
+  catch(e){ input.select(); input.setSelectionRange(0,999999); try{ ok=document.execCommand('copy'); }catch(_){} }
+  toast(ok?'链接已复制，去分享吧':'自动复制失败，请长按/选中链接手动复制');
+};
+
+/* ============================================================
+ * 首页渲染
+ * ============================================================ */
+function renderHome(){
+  document.getElementById('dimGrid').innerHTML = DIM_ORDER.map(d=>{
+    const m=DIMS[d];
+    return '<div class="dim-item"><div class="d-name"><span class="dot" style="background:'+m.color+'"></span><span>'+d+' · '+m.name+'</span></div><p>'+m.brief+'</p></div>';
+  }).join('');
+  renderHistory();
+  /* 有草稿则显示“继续上次测评” */
+  const draft=loadJSON(LS.draft,null);
+  const hasDraft = draft && Array.isArray(draft.answers) && draft.answers.some(a=>a!==null) && draft.answers.some(a=>a===null);
+  document.getElementById('btnStart').textContent = hasDraft?'继续上次测评 →':'开始测评 →';
+  document.getElementById('btnStart2').textContent = hasDraft?'继续上次测评':'开始测评';
+  /* 权限细节：只有管理员本人可见「分享测评入口」按钮，普通答题用户不可扩散密钥链接 */
+  document.getElementById('btnShareEntry').style.display = state.isAdmin?'':'none';
+}
+function renderHistory(){
+  const card=document.getElementById('historyCard'), list=document.getElementById('historyList');
+  if(!state.reports.length){ card.style.display='none'; return; }
+  card.style.display='block';
+  list.innerHTML = state.reports.slice(0,6).map(r=>
+    '<div class="history-item"><div><span class="h-code">'+r.code3+'</span><span style="margin-left:10px;font-size:13px;color:var(--text-sub)">'+DIMS[r.sorted[0]].name+'主导 · '+r.comboTitle+'</span><div class="h-time">'+fmtTime(r.time)+'</div></div><button class="btn btn-soft" data-rid="'+r.id+'">查看</button></div>'
+  ).join('');
+  list.querySelectorAll('button[data-rid]').forEach(b=>b.onclick=()=>{
+    const r=findReport(b.dataset.rid);
+    if(r){ renderResultView(r,false); showView('view-result'); }
+  });
+}
+document.getElementById('btnShareEntry').onclick=()=>{
+  openShareModal('分享测评入口','对方打开此链接即可完整参与测评。密钥会在对方打开后自动从地址栏移除：他本人可随时回来继续测评，但无法通过复制链接把测评资格再传给第三人——入口只能由你扩散。', entryShareUrl());
+};
+
+/* ============================================================
+ * 答题页逻辑
+ * ============================================================ */
+function startQuiz(resume){
+  const draft=loadJSON(LS.draft,null);
+  if(resume && draft && Array.isArray(draft.answers) && draft.answers.length===TOTAL){
+    state.answers=draft.answers; state.idx=Math.min(draft.idx||0,TOTAL-1);
+  }else{
+    state.answers=new Array(TOTAL).fill(null); state.idx=0;
+  }
+  showView('view-quiz'); renderQuestion();
+}
+function saveDraft(){ lsSet(LS.draft, JSON.stringify({answers:state.answers, idx:state.idx})); }
+function answeredCount(){ return state.answers.filter(a=>a!==null).length; }
+
+function renderQuestion(){
+  const q=QUESTIONS[state.idx], m=DIMS[q.d];
+  document.getElementById('qCount').textContent='第 '+(state.idx+1)+' / '+TOTAL+' 题';
+  document.getElementById('qDone').textContent='已答 '+answeredCount()+' 题';
+  document.getElementById('progressFill').style.width=(answeredCount()/TOTAL*100)+'%';
+  const tag=document.getElementById('qDimTag');
+  tag.textContent=m.name+'维度 · '+m.en;
+  tag.style.background=m.color+'1a'; tag.style.color=m.color;
+  document.getElementById('qText').textContent=q.t;
+  /* 重播入场动画 */
+  const body=document.getElementById('qBody');
+  body.classList.remove('q-anim'); void body.offsetWidth; body.classList.add('q-anim');
+  const cur=state.answers[state.idx];
+  document.getElementById('optList').innerHTML = LIKERT.map(o=>
+    '<div class="opt'+(cur===o.v?' selected':'')+'" data-v="'+o.v+'" role="radio" aria-checked="'+(cur===o.v)+'"><span class="radio"></span><span>'+o.t+'</span></div>'
+  ).join('');
+  document.querySelectorAll('#optList .opt').forEach(el=>el.onclick=()=>selectOption(+el.dataset.v));
+  document.getElementById('btnPrev').disabled = state.idx===0;
+  const next=document.getElementById('btnNext');
+  next.textContent = state.idx===TOTAL-1 ? '提交测评 ✓' : '下一题 →';
+}
+function selectOption(v){
+  state.answers[state.idx]=v; saveDraft();
+  document.querySelectorAll('#optList .opt').forEach(el=>{
+    const on=+el.dataset.v===v;
+    el.classList.toggle('selected',on); el.setAttribute('aria-checked',on);
+  });
+  document.getElementById('qDone').textContent='已答 '+answeredCount()+' 题';
+  document.getElementById('progressFill').style.width=(answeredCount()/TOTAL*100)+'%';
+  /* 防误触：短暂延迟后自动前进，给用户看清选中状态的时间；最后一题不自动提交 */
+  if(state.idx<TOTAL-1){ setTimeout(()=>{ state.idx++; saveDraft(); renderQuestion(); },260); }
+}
+document.getElementById('btnPrev').onclick=()=>{ if(state.idx>0){ state.idx--; saveDraft(); renderQuestion(); } };
+document.getElementById('btnNext').onclick=()=>{
+  if(state.idx<TOTAL-1){
+    if(state.answers[state.idx]===null){ toast('请先选择本题选项'); return; }
+    state.idx++; saveDraft(); renderQuestion();
+  }else{
+    /* 防误触核心：必须全部作答才能提交，否则跳转到第一道未答题 */
+    const miss=state.answers.findIndex(a=>a===null);
+    if(miss!==-1){ toast('还有 '+(TOTAL-answeredCount())+' 题未作答，已为你跳转到第 '+(miss+1)+' 题'); state.idx=miss; saveDraft(); renderQuestion(); return; }
+    if(state.answers[state.idx]===null){ toast('请先选择本题选项'); return; }
+    const report=buildReport(state.answers);
+    saveReport(report); lsDel(LS.draft);
+    renderResultView(report,false); showView('view-result');
+    toast('测评完成，报告已自动保存到本机');
+  }
+};
+function beginFromHome(){
+  const draft=loadJSON(LS.draft,null);
+  const hasDraft = draft && Array.isArray(draft.answers) && draft.answers.length===TOTAL && draft.answers.some(a=>a!==null);
+  startQuiz(hasDraft);
+}
+document.getElementById('btnStart').onclick=beginFromHome;
+document.getElementById('btnStart2').onclick=beginFromHome;
+
+/* ============================================================
+ * 结果报告渲染（本人与他人分享共用同一套报告主体）
+ * shared=true 时：只读，无分享/重测/返回等任何测评操作入口
+ * ============================================================ */
+function reportHTML(r, shared){
+  const s=r.scores, sorted=r.sorted;
+  const banner = shared
+    ? '<div class="banner-warn"><span class="icon">⚠️</span><span><b>该链接仅为他人测评结果，无法参与测评。</b>你可以查看这份完整报告，但本页面不提供答题入口。</span></div>'
+    : '';
+  /* 头部 */
+  let html = banner + '<div class="card result-head">'
+    + '<div class="code-label">'+(shared?'TA 的':'你的')+'霍兰德职业代码</div>'
+    + '<div class="code">'+r.code3+'</div>'
+    + '<div class="code-name">'+DIMS[sorted[0]].name+' · '+DIMS[sorted[1]].name+' · '+DIMS[sorted[2]].name+'（'+r.comboTitle+'）</div>'
+    + '<div class="code-sub">主导兴趣：'+DIMS[sorted[0]].name+' '+s[sorted[0]]+' 分 ｜ 辅助兴趣：'+DIMS[sorted[1]].name+' '+s[sorted[1]]+' 分</div>'
+    + '<div class="r-time">报告生成时间：'+fmtTime(r.time)+' · 共 '+TOTAL+' 题</div></div>';
+  /* 雷达图 */
+  html += '<div class="card"><h2 class="sec">六维兴趣雷达</h2><div class="radar-wrap"><canvas class="radar-canvas" style="width:100%;max-width:440px"></canvas></div></div>';
+  /* 分数明细 */
+  html += '<div class="card"><h2 class="sec">分数明细（0–100 标准化分）</h2>'
+    + DIM_ORDER.map(d=>'<div class="score-row"><span class="s-label"><span class="dot" style="background:'+DIMS[d].color+'"></span><span>'+d+' '+DIMS[d].name+'</span></span><div class="s-track"><div class="s-fill" data-w="'+s[d]+'" style="background:'+DIMS[d].color+'"></div></div><span class="s-val" style="color:'+DIMS[d].color+'">'+s[d]+'</span></div>').join('')
+    + '</div>';
+  /* 综合性格解读 */
+  html += '<div class="card"><h2 class="sec">综合性格解读</h2>'
+    + '<div class="advice-block"><div class="a-title">◆ '+r.comboTitle+'（'+r.pair+' 组合）</div><p>'+r.comboText+'</p></div>'
+    + '<div class="advice-block"><div class="a-title">◆ 主导维度深描：'+DIMS[sorted[0]].name+'</div><p>'+DIMS[sorted[0]][levelOf(s[sorted[0]])]+'</p></div>'
+    + '<div class="advice-block"><div class="a-title">◆ 兴趣结构分析</div><p>'+r.notes.diffText+'</p><p style="margin-top:6px">'+r.notes.consText+'</p></div></div>';
+  /* 逐维解读 */
+  html += '<div class="card"><h2 class="sec">逐维深度解读</h2>'
+    + sorted.map(d=>{
+        const m=DIMS[d], lv=levelOf(s[d]);
+        const bg = lv==='high'? m.color+'1a' : (lv==='mid'?'#eef1f7':'#f4f5f8');
+        const fg = lv==='high'? m.color : '#7a8494';
+        return '<div class="interp-item" style="border-color:'+m.color+'"><div class="i-title"><span>'+d+' · '+m.name+'（'+s[d]+' 分）</span><span class="i-level" style="background:'+bg+';color:'+fg+'">'+levelName(s[d])+'</span></div><p>'+m[lv]+'</p></div>';
+      }).join('')+'</div>';
+  /* 推荐职业 */
+  html += '<div class="card"><h2 class="sec">适合岗位与职业方向</h2>';
+  if(r.comboJobs.length){
+    html += '<div class="job-group"><div class="j-title">🎯 组合专属方向（最贴合 '+r.pair+' 特质）</div><div class="chips">'+r.comboJobs.map(j=>'<span class="chip">'+j+'</span>').join('')+'</div></div>';
+  }
+  html += '<div class="job-group"><div class="j-title">📌 主导与辅助兴趣延伸方向</div><div class="chips">'+r.mainJobs.map(j=>'<span class="chip alt">'+j+'</span>').join('')+'</div></div>'
+    + '<p style="font-size:13px;color:var(--text-light)">选岗建议：优先寻找能同时满足前两位兴趣的岗位；同一职业名称在不同组织中兴趣配比差异很大，实习时重点观察实际工作内容而非头衔。</p></div>';
+  /* 优势与短板 */
+  html += '<div class="card"><h2 class="sec">优势与短板</h2><div class="two-col">'
+    + '<div class="panel plus"><h3>💪 核心优势</h3><ul>'+r.strengths.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+    + '<div class="panel minus"><h3>🧗 潜在短板</h3><ul>'+r.weaknesses.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div></div>';
+  /* 发展建议 */
+  html += '<div class="card"><h2 class="sec">成长与发展建议</h2>'
+    + '<div class="advice-block"><div class="a-title">① 主线策略（基于'+DIMS[sorted[0]].name+'）</div><p>'+r.topAdvice+'</p></div>'
+    + '<div class="advice-block"><div class="a-title">② 副线加持（基于'+DIMS[sorted[1]].name+'）</div><p>'+r.secondAdvice+'</p></div>'
+    + '<div class="advice-block"><div class="a-title">③ 分阶段行动清单</div><ul class="stage-list">'
+    + '<li><b>探索期（第 1–3 个月）：</b>广泛接触 2–3 类不同的活动、课程或业余项目，围绕主导兴趣（'+DIMS[sorted[0]].name+'）完成一次入门级尝试，验证“喜欢”是否经得起真实接触。</li>'
+    + '<li><b>定向积累期（第 3–12 个月）：</b>锁定 1–2 个候选方向，进入相关团队、项目或学习社群，系统积累作品、项目经历或资格证书，让兴趣变成可展示的证据。</li>'
+    + '<li><b>实战检验期（1–2 年）：</b>争取一段与霍兰德代码匹配的实习、轮岗、兼职或深度项目，用真实职场检验兴趣与岗位的匹配度；如落差明显，及时调整而非硬撑。</li>'
+    + '<li><b>聚焦冲刺期（目标落地前 3–6 个月）：</b>依据验证结果确定求职 / 转行 / 晋升 / 创业路径，围绕目标岗位定制简历与作品集，把长期积累的兴趣证据转化为录用或晋升竞争力。</li>'
+    + '</ul></div></div>';
+  /* 操作区：只读分享页完全隐藏 */
+  if(!shared){
+    html += '<div class="card"><div class="result-actions">'
+      + '<button class="btn btn-primary" id="btnShareResult">🔗 分享我的结果</button>'
+      + '<button class="btn btn-soft" id="btnRetake">重新测评</button>'
+      + '<button class="btn btn-ghost" id="btnBackHome">返回首页</button>'
+      + '</div></div>';
+  }
+  /* 说明 */
+  html += '<div class="disclaimer"><b>报告说明：</b>本测评基于霍兰德职业兴趣理论（RIASEC）编制，测量的是“兴趣倾向”而非能力水平或人格优劣。兴趣会随经历发展变化，建议每隔半年到一年复测一次，观察自己的变化轨迹。报告中的岗位推荐为方向性参考，实际择业还需结合能力、价值观、专业背景与就业市场综合判断。'+(shared?'本报告由作答者本人授权分享，数据随链接传递，不存储于任何服务器。':'你的作答与报告仅保存在本机浏览器 localStorage 中，清除浏览器数据会导致记录丢失。')+'</div>';
+  return html;
+}
+
+/* 渲染后执行：画雷达图 + 分数条动画 + 绑定按钮 */
+function afterReportRender(container, r, shared){
+  drawRadar(container.querySelector('.radar-canvas'), r.scores);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    container.querySelectorAll('.s-fill').forEach(el=>el.style.width=el.dataset.w+'%');
+  }));
+  if(!shared){
+    container.querySelector('#btnShareResult').onclick=()=>{
+      openShareModal('分享我的结果','对方打开此链接只能查看这份报告，不能进入答题页面、不能参与测评（链接不含测评授权密钥）。结果数据已编码在链接中，任何设备都能打开。', resultShareUrl(r));
+    };
+    container.querySelector('#btnRetake').onclick=()=>{ lsDel(LS.draft); startQuiz(false); };
+    container.querySelector('#btnBackHome').onclick=()=>{ renderHome(); showView('view-home'); };
+  }
+}
+function renderResultView(r, shared){
+  const viewId = shared?'view-shared':'view-result';
+  const container=document.getElementById(viewId);
+  container.innerHTML=reportHTML(r, shared);
+  showView(viewId); // 先显示再绘制，保证雷达图能取到真实容器宽度（手机端自适应）
+  afterReportRender(container, r, shared);
+}
+
+/* ============================================================
+ * Canvas 雷达图（原生绘制，无外部库，离线可用）
+ * ============================================================ */
+function drawRadar(canvas, scores){
+  if(!canvas) return;
+  const size=Math.min(440, canvas.parentElement.clientWidth||440);
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=size*dpr; canvas.height=size*dpr;
+  canvas.style.height=size+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const cx=size/2, cy=size/2, R=size/2-52;
+  const N=6, ang=i=>-Math.PI/2+i*2*Math.PI/N;
+  const pt=(i,r)=>[cx+r*Math.cos(ang(i)), cy+r*Math.sin(ang(i))];
+  ctx.clearRect(0,0,size,size);
+  /* 网格：5 层同心六边形 */
+  for(let lv=1;lv<=5;lv++){
+    ctx.beginPath();
+    for(let i=0;i<N;i++){ const [x,y]=pt(i,R*lv/5); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.closePath();
+    ctx.strokeStyle=lv===5?'#d4dae6':'#e7ebf3'; ctx.lineWidth=1; ctx.stroke();
+    if(lv<5){ ctx.fillStyle='#aab2c0'; ctx.font='10px sans-serif'; ctx.textAlign='left'; ctx.fillText(String(lv*20), cx+4, cy-R*lv/5+11); }
+  }
+  /* 轴线 */
+  for(let i=0;i<N;i++){ const [x,y]=pt(i,R); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.strokeStyle='#e7ebf3'; ctx.stroke(); }
+  /* 数据多边形 */
+  ctx.beginPath();
+  DIM_ORDER.forEach((d,i)=>{ const [x,y]=pt(i,R*Math.max(scores[d],2)/100); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.closePath();
+  ctx.fillStyle='rgba(47,84,235,.16)'; ctx.fill();
+  ctx.strokeStyle='#2f54eb'; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.stroke();
+  /* 数据点（各维度专属颜色） */
+  DIM_ORDER.forEach((d,i)=>{
+    const [x,y]=pt(i,R*Math.max(scores[d],2)/100);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle=DIMS[d].color; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  });
+  /* 轴标签：维度名 + 分数 */
+  DIM_ORDER.forEach((d,i)=>{
+    const [x,y]=pt(i,R+30);
+    ctx.textAlign = Math.abs(x-cx)<8?'center':(x>cx?'left':'right');
+    ctx.textBaseline='middle';
+    ctx.fillStyle=DIMS[d].color; ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(DIMS[d].name+' '+d, x, y-8);
+    ctx.fillStyle='#5b6472'; ctx.font='12px sans-serif';
+    ctx.fillText(scores[d]+' 分', x, y+9);
+  });
+}
+/* 窗口尺寸变化时重绘当前可见报告，保证手机端清晰自适应 */
+let resizeTimer=null, lastRadar=null;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    const active=document.querySelector('.view.active .radar-canvas');
+    if(active && lastRadar) drawRadar(active, lastRadar);
+  },200);
+});
+const _origAfter=afterReportRender;
+afterReportRender=function(c,r,s){ lastRadar=r.scores; _origAfter(c,r,s); };
+
+/* ============================================================
+ * ★ 权限路由（核心规则，页面加载时执行一次）★
+ *  1) URL 带 view 参数 → 解码他人结果，只读展示，绝无答题入口
+ *  2) URL 只带 rid 参数 → 查本机历史报告，只读展示（同一浏览器场景）
+ *  3) URL 带正确 admin 密钥 → 管理员本人：打本机标记、抹参数、放行全部权限
+ *  4) URL 带正确 access 密钥 → 受邀用户：打受邀标记、抹参数（防二次扩散）、
+ *     放行答题，但无「分享测评入口」按钮
+ *  5) file:// 本地直接打开且无参数 → 视为管理员本人，打标记放行
+ *  6) 本机已有管理员标记 → 管理员权限（刷新/重开不丢）
+ *  7) 本机已有受邀标记 → 普通答题权限（刷新/重开不丢，但不可再邀请）
+ *  8) 其余情况 → 无权限页，不提供任何答题入口
+ * ============================================================ */
+function route(){
+  const params=new URLSearchParams(location.search);
+  const view=params.get('view'), rid=params.get('rid');
+  const access=params.get('access'), admin=params.get('admin');
+
+  /* 1) 他人分享的结果链接：只读 */
+  if(view){
+    const r=decodeShare(view);
+    if(r){
+      document.getElementById('navTag').textContent='结果查看';
+      renderResultView(r,true); showView('view-shared');
+    }else{
+      document.getElementById('deniedMsg').textContent='结果链接数据无效或已损坏，无法展示报告。请向分享者重新索取完整链接（注意不要截断链接末尾的参数）。';
+      showView('view-denied');
+    }
+    return;
+  }
+  /* 2) 只带结果 id：仅在本机存有该报告时可看（同一浏览器的场景） */
+  if(rid && access!==ACCESS_KEY && admin!==ADMIN_KEY){
+    const r=findReport(rid);
+    if(r){
+      document.getElementById('navTag').textContent='结果查看';
+      renderResultView(r,true); showView('view-shared');
+    }else{
+      document.getElementById('deniedMsg').textContent='本机未找到该结果记录。完整的结果分享链接应包含结果数据参数，请向分享者索取完整链接。';
+      showView('view-denied');
+    }
+    return;
+  }
+  /* 3) 管理员专属链接：本机打标记 + 抹掉地址栏密钥 */
+  if(admin===ADMIN_KEY){
+    lsSet(LS.owner,'1'); stripUrlParams();
+    state.hasAccess=true; state.isAdmin=true;
+    renderHome(); showView('view-home');
+    return;
+  }
+  /* 4) 受邀链接：本机打受邀标记 + 立即抹掉地址栏密钥（防二次扩散） */
+  if(access===ACCESS_KEY){
+    lsSet(LS.invited,'1'); stripUrlParams();
+    state.hasAccess=true; state.isAdmin=(lsGet(LS.owner)==='1');
+    renderHome(); showView('view-home');
+    return;
+  }
+  /* 5)–7) 无参数打开：按本机标记判定身份 */
+  if(location.protocol==='file:'){ lsSet(LS.owner,'1'); } // 本地双击 = 管理员本人
+  if(lsGet(LS.owner)==='1'){
+    state.hasAccess=true; state.isAdmin=true;
+    renderHome(); showView('view-home');
+    return;
+  }
+  if(lsGet(LS.invited)==='1'){
+    state.hasAccess=true; state.isAdmin=false;
+    renderHome(); showView('view-home');
+    return;
+  }
+  /* 8) 无权限 */
+  showView('view-denied');
+}
+route();
+</script>
+</body>
+</html>
